@@ -109,7 +109,7 @@ export default function DashboardPage() {
 
   const totalCost = flights.reduce((s, f) => s + Number(f.total_fuel_cost), 0);
   const anomalies = flights.filter((f) => f.anomaly_flag).length;
-}  return (
+  return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 print:bg-white print:text-black">
       <header className="flex flex-wrap justify-between items-center border-b border-slate-800 pb-6 mb-8 gap-4">
         <div><h1 className="text-2xl font-bold text-sky-400 print:text-black">Aviation Fleet Fuel Analytics</h1><p className="text-sm text-slate-400">Logged in as: {userEmail}</p></div>
