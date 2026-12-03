@@ -16,6 +16,8 @@ export default function DashboardPage() {
   const paretoRef = useRef<HTMLDivElement>(null);
   const forecastRef = useRef<HTMLDivElement>(null);
   const defaultForm = { flight_number: "FL305", flight_date: "2026-12-03", tail_number: "HS-TBA", origin_icao: "VTBS", dest_icao: "VTSP", block_time_mins: 85, payload_kg: 15200, planned_fuel_kg: 3200, actual_fuel_kg: 3450, fuel_price_per_kg: 28.9 };
+  const [schedMins, setSchedMins] = useState(65);
+  const [burnStd, setBurnStd] = useState(2400);
   const [formData, setFormData] = useState(defaultForm);
   const fetchAnalytics = useCallback(async () => {
     try { const r = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/analytics`); const j = await r.json(); setFlights(j.data || []); } finally { setLoading(false); }
@@ -97,6 +99,18 @@ export default function DashboardPage() {
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 print:hidden">
           <h2 className="text-lg font-semibold text-sky-400 mb-4">{editingId ? `Edit: ${formData.flight_number}` : "Log Flight Telemetry"}</h2>
           {formError && <div className="mb-4 p-3 bg-rose-950 border border-rose-700 text-rose-300 text-sm rounded">{formError}</div>}
+          <div className="flex flex-wrap gap-2 mb-4 p-3 bg-slate-950 rounded-lg border border-slate-800 items-center text-xs">
+            <span className="text-sky-400 font-semibold">FR24 / FlightAware Auto-Calc:</span>
+            <select value={burnStd} onChange={(e) => setBurnStd(Number(e.target.value))} className="p-1.5 bg-slate-900 border border-slate-700 rounded">
+              <option value={2400}>A320 (2,400 kg/hr)</option>
+              <option value={2700}>A321 (2,700 kg/hr)</option>
+              <option value={2500}>B737-800 (2,500 kg/hr)</option>
+              <option value={2200}>B737 MAX 8 (2,200 kg/hr)</option>
+            </select>
+            <span>Sched Mins:</span>
+            <input type="number" value={schedMins} onChange={(e) => setSchedMins(Number(e.target.value))} className="w-16 p-1 bg-slate-900 border border-slate-700 rounded text-center" />
+            <button type="button" onClick={() => setFormData({ ...formData, planned_fuel_kg: Math.round((schedMins / 60) * burnStd), actual_fuel_kg: Math.round((formData.block_time_mins / 60) * burnStd) })} className="px-3 py-1 bg-emerald-700 hover:bg-emerald-600 rounded text-white font-medium">Calculate Fuel from Mins</button>
+          </div>
           <form onSubmit={handleSubmitFlight} className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
             <div><label className="block text-slate-400 mb-1">Flight No.</label><input type="text" required value={formData.flight_number} onChange={(e) => setFormData({ ...formData, flight_number: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div><label className="block text-slate-400 mb-1">Date</label><input type="date" required value={formData.flight_date} onChange={(e) => setFormData({ ...formData, flight_date: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>

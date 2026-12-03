@@ -29,8 +29,8 @@ class FlightLogInput(BaseModel):
     flight_number: str = Field(..., min_length=3, max_length=10)
     flight_date: date
     tail_number: str
-    origin_icao: str = Field(..., min_length=4, max_length=4)
-    dest_icao: str = Field(..., min_length=4, max_length=4)
+    origin_icao: str = Field(..., min_length=3, max_length=4)
+    dest_icao: str = Field(..., min_length=3, max_length=4)
     block_time_mins: int = Field(..., gt=0)
     payload_kg: float = Field(..., ge=0)
     planned_fuel_kg: float = Field(..., gt=0)
