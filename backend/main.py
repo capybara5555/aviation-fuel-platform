@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-app = FastAPI(title="Aviation Fleet Fuel Analytics API", version="1.0.0")
+app = FastAPI(title="Aviation Flee/Users/mindylexi/Library/Application Support/Google/DriveFS/Resources/ic_close_grey600_24dp.svgt Fuel Analytics API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,

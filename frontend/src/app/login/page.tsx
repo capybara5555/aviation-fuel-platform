@@ -10,13 +10,12 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const loginWithAccount = async (userEmail: string, userPass: string) => {
     setLoading(true);
     setError("");
     const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+      email: userEmail,
+      password: userPass,
     });
     if (authError) {
       setError(authError.message);
@@ -24,6 +23,11 @@ export default function LoginPage() {
     } else if (data.session) {
       router.push("/dashboard");
     }
+  };
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    loginWithAccount(email, password);
   };
 
   return (
@@ -47,7 +51,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg focus:outline-none focus:border-sky-500"
-              placeholder="parenoi123@gmail.com"
+              placeholder="engineer@airline.com"
             />
           </div>
           <div>
@@ -71,14 +75,14 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 pt-6 border-t border-slate-800 text-center">
-          <p className="text-xs text-slate-400 mb-3">สำหรับผู้สัมภาษณ์ / HR เข้าชมระบบ</p>
+          <p className="text-xs text-slate-400 mb-3">สำหรับผู้สัมภาษณ์ / HR เข้าชมระบบทันที</p>
           <button
             type="button"
             disabled={loading}
-            onClick={() => setEmail("parenoi123@gmail.com")}
-            className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-lg text-sm transition"
+            onClick={() => loginWithAccount("demo@airline-ops.com", "DemoFlight2026!")}
+            className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition disabled:opacity-50"
           >
-            Fill Demo Email (parenoi123@gmail.com)
+            {loading ? "Entering Demo..." : "1-Click Demo Login (Guest Access)"}
           </button>
         </div>
       </div>
