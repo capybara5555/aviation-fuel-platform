@@ -109,15 +109,14 @@ export default function DashboardPage() {
 
   const totalCost = flights.reduce((s, f) => s + Number(f.total_fuel_cost), 0);
   const anomalies = flights.filter((f) => f.anomaly_flag).length;
-}
-  return (
+}  return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 print:bg-white print:text-black">
       <header className="flex flex-wrap justify-between items-center border-b border-slate-800 pb-6 mb-8 gap-4">
         <div><h1 className="text-2xl font-bold text-sky-400 print:text-black">Aviation Fleet Fuel Analytics</h1><p className="text-sm text-slate-400">Logged in as: {userEmail}</p></div>
         <div className="flex flex-wrap gap-2 print:hidden">
-          <button onClick={() => { setEditingId(null); setFormData(defaultForm); setShowForm(!showForm); }} className="px-4 py-2 bg-sky-600 hover:bg-sky-500 rounded-lg text-sm font-medium">{showForm ? "Close Form" : "+ Log Flight Data"}</button>
-          <button onClick={exportToCSV} className="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 rounded-lg text-sm font-medium">Export CSV</button>
-          <button onClick={() => window.print()} className="px-3 py-2 bg-indigo-700 hover:bg-indigo-600 rounded-lg text-sm font-medium">Export PDF</button>
+          <button onClick={() => { setEditingId(null); setFormData(defaultForm); setShowForm(!showForm); }} className="px-4 py-2 bg-sky-600 rounded-lg text-sm font-medium">{showForm ? "Close Form" : "+ Log Flight Data"}</button>
+          <button onClick={exportToCSV} className="px-3 py-2 bg-emerald-700 rounded-lg text-sm font-medium">Export CSV</button>
+          <button onClick={() => window.print()} className="px-3 py-2 bg-indigo-700 rounded-lg text-sm font-medium">Export PDF</button>
           <button onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }} className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm">Sign Out</button>
         </div>
       </header>
@@ -136,7 +135,7 @@ export default function DashboardPage() {
             <div><label className="block text-slate-400 mb-1">Actual Fuel (kg)</label><input type="number" required value={formData.actual_fuel_kg} onChange={(e) => setFormData({ ...formData, actual_fuel_kg: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div className="md:col-span-4 flex justify-end gap-2 mt-2">
               {editingId && <button type="button" onClick={() => { setShowForm(false); setEditingId(null); }} className="px-4 py-2 bg-slate-800 rounded-lg">Cancel</button>}
-              <button type="submit" disabled={submitting} className="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg font-medium">{submitting ? "Saving..." : editingId ? "Update Record" : "Submit Record"}</button>
+              <button type="submit" disabled={submitting} className="px-6 py-2 bg-emerald-600 rounded-lg font-medium">{submitting ? "Saving..." : editingId ? "Update Record" : "Submit Record"}</button>
             </div>
           </form>
         </div>
@@ -146,12 +145,11 @@ export default function DashboardPage() {
         <div className="bg-slate-900 p-6 rounded-xl border border-slate-800"><p className="text-slate-400 text-sm">Total Fuel Expenditure</p><p className="text-3xl font-bold mt-2 text-sky-400">{totalCost.toLocaleString()} THB</p></div>
         <div className="bg-slate-900 p-6 rounded-xl border border-slate-800"><p className="text-slate-400 text-sm">{"Fuel Burn Anomalies (>5%)"}</p><p className="text-3xl font-bold mt-2 text-amber-400">{anomalies}</p></div>
       </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div ref={paretoRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
           <div className="flex justify-between items-center mb-4">
             <div><h3 className="font-semibold text-sky-400">Pareto Analysis: Excess Fuel by Tail</h3><p className="text-xs text-slate-400">80/20 Root-cause identification (kg & cumulative %)</p></div>
-            <button onClick={() => exportChartAsPNG(paretoRef, "pareto_excess_fuel")} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded border border-slate-700 print:hidden">Export PNG</button>
+            <button onClick={() => exportChartAsPNG(paretoRef, "pareto_excess_fuel")} className="px-2.5 py-1 bg-slate-800 text-xs rounded border border-slate-700 print:hidden">Export PNG</button>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -165,7 +163,7 @@ export default function DashboardPage() {
         <div ref={forecastRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
           <div className="flex justify-between items-center mb-4">
             <div><h3 className="font-semibold text-sky-400">Fuel Burn Rate Trend & Linear Forecast</h3><p className="text-xs text-slate-400">Actual kg/hr vs. 3-sector predictive regression</p></div>
-            <button onClick={() => exportChartAsPNG(forecastRef, "fuel_burn_forecast")} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded border border-slate-700 print:hidden">Export PNG</button>
+            <button onClick={() => exportChartAsPNG(forecastRef, "fuel_burn_forecast")} className="px-2.5 py-1 bg-slate-800 text-xs rounded border border-slate-700 print:hidden">Export PNG</button>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -191,8 +189,8 @@ export default function DashboardPage() {
                   <td className={`p-4 font-semibold ${f.variance_percent > 5 ? "text-rose-400" : "text-emerald-400"}`}>{f.variance_percent > 0 ? `+${f.variance_percent}%` : `${f.variance_percent}%`}</td>
                   <td className="p-4">{f.anomaly_flag ? <span className="px-2 py-1 bg-rose-950 text-rose-400 border border-rose-800 rounded text-xs">Investigate</span> : <span className="px-2 py-1 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded text-xs">Normal</span>}</td>
                   <td className="p-4 flex gap-2 print:hidden">
-                    <button onClick={() => handleEditClick(f)} className="px-2.5 py-1 bg-slate-800 hover:bg-sky-900 text-sky-300 border border-slate-700 rounded text-xs">Edit</button>
-                    <button onClick={() => handleDeleteClick(f.flight_id, f.flight_number)} className="px-2.5 py-1 bg-slate-800 hover:bg-rose-950 text-rose-300 border border-slate-700 rounded text-xs">Delete</button>
+                    <button onClick={() => handleEditClick(f)} className="px-2.5 py-1 bg-slate-800 text-sky-300 border border-slate-700 rounded text-xs">Edit</button>
+                    <button onClick={() => handleDeleteClick(f.flight_id, f.flight_number)} className="px-2.5 py-1 bg-slate-800 text-rose-300 border border-slate-700 rounded text-xs">Delete</button>
                   </td>
                 </tr>
               ))}
