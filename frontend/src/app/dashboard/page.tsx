@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useCallback, useMemo, useRef, RefObject } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { ComposedChart, Bar, Line, LineChart, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -13,7 +13,7 @@ interface FlightMetric {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [userEmail, setUserEmail] = useState<string>("");
+  const [userEmail, setUserEmail] = useState("");
   const [flights, setFlights] = useState<FlightMetric[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -28,7 +28,6 @@ export default function DashboardPage() {
     block_time_mins: 85, payload_kg: 15200, planned_fuel_kg: 3200, actual_fuel_kg: 3450, fuel_price_per_kg: 28.9,
   };
   const [formData, setFormData] = useState(defaultForm);
-
   const fetchAnalytics = useCallback(async () => {
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/analytics`);
@@ -38,14 +37,13 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+    supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) { router.push("/login"); return; }
       setUserEmail(session.user.email ?? "ops_engineer");
       fetchAnalytics();
-    };
-    checkAuth();
+    });
   }, [router, fetchAnalytics]);
+
   const paretoData = useMemo(() => {
     const map: Record<string, number> = {};
     flights.forEach((f) => { map[f.tail_number] = (map[f.tail_number] || 0) + Math.max(0, Number(f.fuel_variance_kg)); });
@@ -67,7 +65,6 @@ export default function DashboardPage() {
     const fut = [1, 2, 3].map((s) => ({ label: `Forecast +${s}`, actual_burn: null, forecast_burn: Math.max(0, Math.round(intercept + slope * (n - 1 + s))) }));
     return [...hist, ...fut];
   }, [flights]);
-
   const handleSubmitFlight = async (e: React.FormEvent) => {
     e.preventDefault(); setSubmitting(true); setFormError("");
     try {
@@ -90,27 +87,26 @@ export default function DashboardPage() {
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/flights/${id}`, { method: "DELETE" });
     fetchAnalytics();
   };
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div ref={paretoRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
-          <div className="flex justify-between items-center mb-4">
-            <div><h3 className="font-semibold text-sky-400">Pareto Analysis: Excess Fuel by Tail</h3><p className="text-xs text-slate-400">80/20 Root-cause identification (kg & cumulative %)</p></div>
-            <button onClick={() => exportChartAsPNG(paretoRef, "pareto_excess_fuel")} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded border border-slate-700 print:hidden">Export PNG</button>
-          </div>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={paretoData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="tail" stroke="#94a3b8" fontSize={12} />
-                <YAxis yAxisId="left" stroke="#38bdf8" fontSize={12} />
-                <YAxis yAxisId="right" orientation="right" stroke="#f59e0b" domain={[0, 100]} fontSize={12} />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155" }} />
-                <Legend />
-                <Bar yAxisId="left" dataKey="excess_kg" name="Excess Fuel (kg)" fill="#0284c7" radius={[4, 4, 0, 0]} />
-                <Line yAxisId="right" type="monotone" dataKey="cumulative_pct" name="Cumulative (%)" stroke="#f59e0b" strokeWidth={2} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+
+  const exportToCSV = () => {
+    const h = ["Date","Flight","Tail","Type","Origin","Dest","Planned_kg","Actual_kg","Var_kg","Var_Pct","BurnRate","Cost_THB","Anomaly"];
+    const r = flights.map((f) => [f.flight_date,f.flight_number,f.tail_number,f.aircraft_type,f.origin_icao,f.dest_icao,f.planned_fuel_kg,f.actual_fuel_kg,f.fuel_variance_kg,f.variance_percent,f.burn_rate_kg_hr,f.total_fuel_cost,f.anomaly_flag]);
+    const a = document.createElement("a");
+    a.href = encodeURI("data:text/csv;charset=utf-8," + [h.join(","), ...r.map((e) => e.join(","))].join("\n"));
+    a.download = `fuel_report_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  };
+
+  const exportChartAsPNG = (ref: React.RefObject<HTMLDivElement | null>, name: string) => {
+    const svg = ref.current?.querySelector("svg"); if (!svg) return;
+    const canvas = document.createElement("canvas"); const sz = svg.getBoundingClientRect();
+    canvas.width = sz.width * 2; canvas.height = sz.height * 2;
+    const ctx = canvas.getContext("2d"); const img = new Image();
+    img.onload = () => { if (ctx) { ctx.fillStyle = "#0f172a"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0,canvas.width,canvas.height); const a = document.createElement("a"); a.download = `${name}.png`; a.href = canvas.toDataURL("image/png"); a.click(); } };
+    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(new XMLSerializer().serializeToString(svg))));
+  };
+
+  const totalCost = flights.reduce((s, f) => s + Number(f.total_fuel_cost), 0);
+  const anomalies = flights.filter((f) => f.anomaly_flag).length;
         <div ref={forecastRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
           <div className="flex justify-between items-center mb-4">
             <div><h3 className="font-semibold text-sky-400">Fuel Burn Rate Trend & Linear Forecast</h3><p className="text-xs text-slate-400">Actual kg/hr vs. 3-sector predictive regression</p></div>
@@ -131,10 +127,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-  function exportChartAsPNG(paretoRef: RefObject<HTMLDivElement | null>, arg1: string): void {
-    throw new Error("Function not implemented.");
-  }
-}
       <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-x-auto">
         <div className="p-4 border-b border-slate-800 font-semibold">Flight Telemetry & Fuel Variance</div>
         {loading ? <p className="p-6 text-slate-400">Loading flight data...</p> : (
