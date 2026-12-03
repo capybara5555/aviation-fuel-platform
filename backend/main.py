@@ -8,11 +8,11 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-app = FastAPI(title="Aviation Flee/Users/mindylexi/Library/Application Support/Google/DriveFS/Resources/ic_close_grey600_24dp.svgt Fuel Analytics API", version="1.0.0")
+app = FastAPI(title="Aviation Fleet Fuel Analytics API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "*"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,59 +47,72 @@ class FlightLogInput(BaseModel):
         self.flight_number = self.flight_number.upper()
         return self
 
+def ensure_master_data(data: dict):
+    existing_ac = supabase.table("aircraft_fleet").select("tail_number").eq("tail_number", data["tail_number"]).execute()
+    if not existing_ac.data:
+        supabase.table("aircraft_fleet").insert({
+            "tail_number": data["tail_number"],
+            "aircraft_type": "Custom / Fleet",
+            "engine_type": "Standard Jet",
+            "max_fuel_cap_kg": 25000,
+            "standard_burn_rate": 2400
+        }).execute()
+
+    for code in [data["origin_icao"], data["dest_icao"]]:
+        existing_ap = supabase.table("airports").select("icao_code").eq("icao_code", code).execute()
+        if not existing_ap.data:
+            supabase.table("airports").insert({
+                "icao_code": code,
+                "iata_code": code[1:],
+                "airport_name": f"Airport ({code})",
+                "timezone": "UTC"
+            }).execute()
+
 @app.get("/")
 def health_check():
-    return {"status": "online", "service": "Aviation Fuel Analytics API"}
+    return {"status": "online", "version": "2.0.0"}
 
 @app.get("/api/analytics")
 def get_fuel_analytics():
     try:
         res = supabase.table("fuel_analytics_summary").select("*").order("flight_date", desc=True).execute()
+        raw = supabase.table("flight_logs").select("*").execute()
+        raw_map = {item["flight_id"]: item for item in raw.data}
+        for row in res.data:
+            r = raw_map.get(row["flight_id"], {})
+            row["block_time_mins"] = r.get("block_time_mins", 60)
+            row["payload_kg"] = r.get("payload_kg", 0)
+            row["planned_fuel_kg"] = r.get("planned_fuel_kg", 0)
+            row["actual_fuel_kg"] = r.get("actual_fuel_kg", 0)
+            row["fuel_price_per_kg"] = r.get("fuel_price_per_kg", 28.5)
         return {"status": "success", "data": res.data}
     except Exception as e:
-        print("SUPABASE ERROR:", repr(e))
-        raise HTTPException(status_code=500, detail=str(e))
-
-@app.get("/api/metadata")
-def get_fleet_and_airports():
-    try:
-        fleet = supabase.table("aircraft_fleet").select("*").execute()
-        airports = supabase.table("airports").select("*").execute()
-        return {"fleet": fleet.data, "airports": airports.data}
-    except Exception as e:
-        print("SUPABASE ERROR:", repr(e))
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/flights")
 def create_flight_log(flight: FlightLogInput):
     try:
         data = flight.model_dump(mode="json")
-
-        # 1. เพิ่มทะเบียนเครื่องบินใหม่อัตโนมัติถ้ายังไม่มีในระบบ
-        existing_ac = supabase.table("aircraft_fleet").select("tail_number").eq("tail_number", data["tail_number"]).execute()
-        if not existing_ac.data:
-            supabase.table("aircraft_fleet").insert({
-                "tail_number": data["tail_number"],
-                "aircraft_type": "Custom / Unassigned",
-                "engine_type": "Standard Jet",
-                "max_fuel_cap_kg": 25000,
-                "standard_burn_rate": 2400
-            }).execute()
-
-        # 2. เพิ่มรหัสสนามบินใหม่อัตโนมัติถ้ายังไม่มีในระบบ
-        for code in [data["origin_icao"], data["dest_icao"]]:
-            existing_ap = supabase.table("airports").select("icao_code").eq("icao_code", code).execute()
-            if not existing_ap.data:
-                supabase.table("airports").insert({
-                    "icao_code": code,
-                    "iata_code": code[1:],
-                    "airport_name": f"Airport ({code})",
-                    "timezone": "UTC"
-                }).execute()
-
-        # 3. บันทึกข้อมูลเที่ยวบิน
+        ensure_master_data(data)
         res = supabase.table("flight_logs").insert(data).execute()
         return {"status": "created", "data": res.data}
     except Exception as e:
-        print("SUPABASE ERROR:", repr(e))
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.put("/api/flights/{flight_id}")
+def update_flight_log(flight_id: str, flight: FlightLogInput):
+    try:
+        data = flight.model_dump(mode="json")
+        ensure_master_data(data)
+        res = supabase.table("flight_logs").update(data).eq("flight_id", flight_id).execute()
+        return {"status": "updated", "data": res.data}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.delete("/api/flights/{flight_id}")
+def delete_flight_log(flight_id: str):
+    try:
+        res = supabase.table("flight_logs").delete().eq("flight_id", flight_id).execute()
+        return {"status": "deleted", "data": res.data}
+    except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
