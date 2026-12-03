@@ -78,85 +78,85 @@ export default function DashboardPage() {
     const svg = ref.current?.querySelector("svg"); if (!svg) return;
     const c = document.createElement("canvas"); const sz = svg.getBoundingClientRect(); c.width = sz.width * 2; c.height = sz.height * 2;
     const ctx = c.getContext("2d"); const img = new Image();
-    img.onload = () => { if (ctx) { ctx.fillStyle = "#0f172a"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height); const a = document.createElement("a"); a.download = `${name}.png`; a.href = c.toDataURL("image/png"); a.click(); } };
+    img.onload = () => { if (ctx) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height); const a = document.createElement("a"); a.download = `${name}.png`; a.href = c.toDataURL("image/png"); a.click(); } };
     img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(new XMLSerializer().serializeToString(svg))));
   };
   const totalCost = flights.reduce((s, f) => s + Number(f.total_fuel_cost), 0);
   const anomalies = flights.filter((f) => f.anomaly_flag).length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 print:bg-white print:text-black">
-      <header className="flex flex-wrap justify-between items-center border-b border-slate-800 pb-6 mb-8 gap-4">
-        <div><h1 className="text-2xl font-bold text-sky-400 print:text-black">Aviation Fleet Fuel Analytics</h1><p className="text-sm text-slate-400">Logged in as: {userEmail}</p></div>
+    <div className="min-h-screen bg-[#F4F5F7] text-zinc-900 p-4 md:p-8 font-sans print:bg-white print:text-black">
+      <header className="flex flex-wrap justify-between items-center border-b border-zinc-300 pb-6 mb-8 gap-4">
+        <div><h1 className="text-2xl font-bold text-[#0F2942] print:text-black">Aviation Fleet Fuel Analytics</h1><p className="text-sm text-zinc-500">Logged in as: {userEmail}</p></div>
         <div className="flex flex-wrap gap-2 print:hidden">
-          <button onClick={() => { setEditingId(null); setFormData(defaultForm); setShowForm(!showForm); }} className="px-4 py-2 bg-sky-600 rounded-lg text-sm font-medium">{showForm ? "Close Form" : "+ Log Flight Data"}</button>
-          <button onClick={exportToCSV} className="px-3 py-2 bg-emerald-700 rounded-lg text-sm font-medium">Export CSV</button>
-          <button onClick={() => window.print()} className="px-3 py-2 bg-indigo-700 rounded-lg text-sm font-medium">Export PDF</button>
-          <button onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }} className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm">Sign Out</button>
+          <button onClick={() => { setEditingId(null); setFormData(defaultForm); setShowForm(!showForm); }} className="px-4 py-2 bg-sky-600 rounded-sm text-sm font-medium">{showForm ? "Close Form" : "+ Log Flight Data"}</button>
+          <button onClick={exportToCSV} className="px-3 py-2 bg-emerald-700 rounded-sm text-sm font-medium">Export CSV</button>
+          <button onClick={() => window.print()} className="px-3 py-2 bg-indigo-700 rounded-sm text-sm font-medium">Export PDF</button>
+          <button onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }} className="px-3 py-2 bg-white shadow-xs border border-zinc-300 rounded-sm text-sm">Sign Out</button>
         </div>
       </header>
       {showForm && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 print:hidden">
-          <h2 className="text-lg font-semibold text-sky-400 mb-4">{editingId ? `Edit: ${formData.flight_number}` : "Log Flight Telemetry"}</h2>
+        <div className="bg-white shadow-xs border border-zinc-300 rounded-sm p-6 mb-8 print:hidden">
+          <h2 className="text-lg font-semibold text-[#0F2942] mb-4">{editingId ? `Edit: ${formData.flight_number}` : "Log Flight Telemetry"}</h2>
           {formError && <div className="mb-4 p-3 bg-rose-950 border border-rose-700 text-rose-300 text-sm rounded">{formError}</div>}
-          <div className="flex flex-wrap gap-2 mb-4 p-3 bg-slate-950 rounded-lg border border-slate-800 items-center text-xs">
-            <span className="text-sky-400 font-semibold">FR24 / FlightAware Auto-Calc:</span>
-            <select value={burnStd} onChange={(e) => setBurnStd(Number(e.target.value))} className="p-1.5 bg-slate-900 border border-slate-700 rounded">
+          <div className="flex flex-wrap gap-2 mb-4 p-3 bg-zinc-100 rounded-sm border border-zinc-300 items-center text-xs">
+            <span className="text-[#0F2942] font-semibold">FR24 / FlightAware Auto-Calc:</span>
+            <select value={burnStd} onChange={(e) => setBurnStd(Number(e.target.value))} className="p-1.5 bg-white shadow-xs border border-zinc-300 rounded">
               <option value={2400}>A320 (2,400 kg/hr)</option>
               <option value={2700}>A321 (2,700 kg/hr)</option>
               <option value={2500}>B737-800 (2,500 kg/hr)</option>
               <option value={2200}>B737 MAX 8 (2,200 kg/hr)</option>
             </select>
             <span>Sched Mins:</span>
-            <input type="number" value={schedMins} onChange={(e) => setSchedMins(Number(e.target.value))} className="w-16 p-1 bg-slate-900 border border-slate-700 rounded text-center" />
-            <button type="button" onClick={() => setFormData({ ...formData, planned_fuel_kg: Math.round((schedMins / 60) * burnStd), actual_fuel_kg: Math.round((formData.block_time_mins / 60) * burnStd) })} className="px-3 py-1 bg-emerald-700 hover:bg-emerald-600 rounded text-white font-medium">Calculate Fuel from Mins</button>
+            <input type="number" value={schedMins} onChange={(e) => setSchedMins(Number(e.target.value))} className="w-16 p-1 bg-white shadow-xs border border-zinc-300 rounded text-center" />
+            <button type="button" onClick={() => setFormData({ ...formData, planned_fuel_kg: Math.round((schedMins / 60) * burnStd), actual_fuel_kg: Math.round((formData.block_time_mins / 60) * burnStd) })} className="px-3 py-1 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 rounded text-white font-medium">Calculate Fuel from Mins</button>
           </div>
           <form onSubmit={handleSubmitFlight} className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-            <div><label className="block text-slate-400 mb-1">Flight No.</label><input type="text" required value={formData.flight_number} onChange={(e) => setFormData({ ...formData, flight_number: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
-            <div><label className="block text-slate-400 mb-1">Date</label><input type="date" required value={formData.flight_date} onChange={(e) => setFormData({ ...formData, flight_date: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
-            <div><label className="block text-slate-400 mb-1">Tail</label><input type="text" required value={formData.tail_number} onChange={(e) => setFormData({ ...formData, tail_number: e.target.value.toUpperCase() })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded uppercase" /></div>
-            <div><label className="block text-slate-400 mb-1">Actual Mins</label><input type="number" required value={formData.block_time_mins} onChange={(e) => setFormData({ ...formData, block_time_mins: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
-            <div><label className="block text-slate-400 mb-1">Origin</label><input type="text" maxLength={4} required value={formData.origin_icao} onChange={(e) => setFormData({ ...formData, origin_icao: e.target.value.toUpperCase() })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded uppercase" /></div>
-            <div><label className="block text-slate-400 mb-1">Dest</label><input type="text" maxLength={4} required value={formData.dest_icao} onChange={(e) => setFormData({ ...formData, dest_icao: e.target.value.toUpperCase() })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded uppercase" /></div>
-            <div><label className="block text-slate-400 mb-1">Planned (kg)</label><input type="number" required value={formData.planned_fuel_kg} onChange={(e) => setFormData({ ...formData, planned_fuel_kg: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
-            <div><label className="block text-slate-400 mb-1">Actual (kg)</label><input type="number" required value={formData.actual_fuel_kg} onChange={(e) => setFormData({ ...formData, actual_fuel_kg: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
-            <div><label className="block text-slate-400 mb-1">Distance (NM)</label><input type="number" required value={formData.distance_nm} onChange={(e) => setFormData({ ...formData, distance_nm: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
-            <div><label className="block text-slate-400 mb-1">Fuel Price (THB/kg)</label><input type="number" step="0.01" required value={formData.fuel_price_per_kg} onChange={(e) => setFormData({ ...formData, fuel_price_per_kg: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
+            <div><label className="block text-zinc-500 mb-1">Flight No.</label><input type="text" required value={formData.flight_number} onChange={(e) => setFormData({ ...formData, flight_number: e.target.value })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded" /></div>
+            <div><label className="block text-zinc-500 mb-1">Date</label><input type="date" required value={formData.flight_date} onChange={(e) => setFormData({ ...formData, flight_date: e.target.value })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded" /></div>
+            <div><label className="block text-zinc-500 mb-1">Tail</label><input type="text" required value={formData.tail_number} onChange={(e) => setFormData({ ...formData, tail_number: e.target.value.toUpperCase() })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded uppercase" /></div>
+            <div><label className="block text-zinc-500 mb-1">Actual Mins</label><input type="number" required value={formData.block_time_mins} onChange={(e) => setFormData({ ...formData, block_time_mins: Number(e.target.value) })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded" /></div>
+            <div><label className="block text-zinc-500 mb-1">Origin</label><input type="text" maxLength={4} required value={formData.origin_icao} onChange={(e) => setFormData({ ...formData, origin_icao: e.target.value.toUpperCase() })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded uppercase" /></div>
+            <div><label className="block text-zinc-500 mb-1">Dest</label><input type="text" maxLength={4} required value={formData.dest_icao} onChange={(e) => setFormData({ ...formData, dest_icao: e.target.value.toUpperCase() })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded uppercase" /></div>
+            <div><label className="block text-zinc-500 mb-1">Planned (kg)</label><input type="number" required value={formData.planned_fuel_kg} onChange={(e) => setFormData({ ...formData, planned_fuel_kg: Number(e.target.value) })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded" /></div>
+            <div><label className="block text-zinc-500 mb-1">Actual (kg)</label><input type="number" required value={formData.actual_fuel_kg} onChange={(e) => setFormData({ ...formData, actual_fuel_kg: Number(e.target.value) })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded" /></div>
+            <div><label className="block text-zinc-500 mb-1">Distance (NM)</label><input type="number" required value={formData.distance_nm} onChange={(e) => setFormData({ ...formData, distance_nm: Number(e.target.value) })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded" /></div>
+            <div><label className="block text-zinc-500 mb-1">Fuel Price (THB/kg)</label><input type="number" step="0.01" required value={formData.fuel_price_per_kg} onChange={(e) => setFormData({ ...formData, fuel_price_per_kg: Number(e.target.value) })} className="w-full p-2 bg-zinc-100 border border-zinc-300 rounded" /></div>
             <div className="md:col-span-4 flex justify-end gap-2 mt-2">
-              {editingId && <button type="button" onClick={() => { setShowForm(false); setEditingId(null); }} className="px-4 py-2 bg-slate-800 rounded">Cancel</button>}
-              <button type="submit" disabled={submitting} className="px-6 py-2 bg-emerald-600 rounded font-medium">{submitting ? "Saving..." : "Save Record"}</button>
+              {editingId && <button type="button" onClick={() => { setShowForm(false); setEditingId(null); }} className="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded">Cancel</button>}
+              <button type="submit" disabled={submitting} className="px-6 py-2 bg-[#0F2942] text-white rounded font-medium">{submitting ? "Saving..." : "Save Record"}</button>
             </div>
           </form>
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-slate-900 p-6 rounded-xl border border-slate-800"><p className="text-slate-400 text-sm">Tracked Sectors</p><p className="text-3xl font-bold mt-2">{flights.length}</p></div>
-        <div className="bg-slate-900 p-6 rounded-xl border border-slate-800"><p className="text-slate-400 text-sm">Total Fuel Cost</p><p className="text-3xl font-bold mt-2 text-sky-400">{totalCost.toLocaleString()} THB</p></div>
-        <div className="bg-slate-900 p-6 rounded-xl border border-slate-800"><p className="text-slate-400 text-sm">{"Anomalies (>5%)"}</p><p className="text-3xl font-bold mt-2 text-amber-400">{anomalies}</p></div>
+        <div className="bg-white shadow-xs p-6 rounded-sm border border-zinc-300"><p className="text-zinc-500 text-sm">Tracked Sectors</p><p className="text-3xl font-bold mt-2">{flights.length}</p></div>
+        <div className="bg-white shadow-xs p-6 rounded-sm border border-zinc-300"><p className="text-zinc-500 text-sm">Total Fuel Cost</p><p className="text-3xl font-bold mt-2 text-[#0F2942]">{totalCost.toLocaleString()} THB</p></div>
+        <div className="bg-white shadow-xs p-6 rounded-sm border border-zinc-300"><p className="text-zinc-500 text-sm">{"Anomalies (>5%)"}</p><p className="text-3xl font-bold mt-2 text-red-700">{anomalies}</p></div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div ref={paretoRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
-          <div className="flex justify-between items-center mb-4"><h3 className="font-semibold text-sky-400">Pareto: Excess Fuel by Tail</h3><button onClick={() => exportChartAsPNG(paretoRef, "pareto")} className="px-2 py-1 bg-slate-800 text-xs rounded border border-slate-700 print:hidden">Export PNG</button></div>
-          <div className="h-64 w-full"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={paretoData}><CartesianGrid strokeDasharray="3 3" stroke="#1e293b" /><XAxis dataKey="tail" stroke="#94a3b8" /><YAxis yAxisId="left" stroke="#38bdf8" /><YAxis yAxisId="right" orientation="right" stroke="#f59e0b" domain={[0, 100]} /><Tooltip /><Legend /><Bar yAxisId="left" dataKey="excess_kg" name="Excess (kg)" fill="#0284c7" /><Line yAxisId="right" type="monotone" dataKey="cumulative_pct" name="Cumulative (%)" stroke="#f59e0b" /></ComposedChart></ResponsiveContainer></div>
+        <div ref={paretoRef} className="bg-white shadow-xs p-6 rounded-sm border border-zinc-300">
+          <div className="flex justify-between items-center mb-4"><h3 className="font-semibold text-[#0F2942]">Pareto: Excess Fuel by Tail</h3><button onClick={() => exportChartAsPNG(paretoRef, "pareto")} className="px-2 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs rounded border border-zinc-300 print:hidden">Export PNG</button></div>
+          <div className="h-64 w-full"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={paretoData}><CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" /><XAxis dataKey="tail" stroke="#52525B" /><YAxis yAxisId="left" stroke="#38bdf8" /><YAxis yAxisId="right" orientation="right" stroke="#f59e0b" domain={[0, 100]} /><Tooltip /><Legend /><Bar yAxisId="left" dataKey="excess_kg" name="Excess (kg)" fill="#0F2942" /><Line yAxisId="right" type="monotone" dataKey="cumulative_pct" name="Cumulative (%)" stroke="#f59e0b" /></ComposedChart></ResponsiveContainer></div>
         </div>
-        <div ref={forecastRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
-          <div className="flex justify-between items-center mb-4"><h3 className="font-semibold text-sky-400">Burn Rate Trend & Forecast</h3><button onClick={() => exportChartAsPNG(forecastRef, "forecast")} className="px-2 py-1 bg-slate-800 text-xs rounded border border-slate-700 print:hidden">Export PNG</button></div>
-          <div className="h-64 w-full"><ResponsiveContainer width="100%" height="100%"><LineChart data={trendForecastData}><CartesianGrid strokeDasharray="3 3" stroke="#1e293b" /><XAxis dataKey="label" stroke="#94a3b8" /><YAxis stroke="#94a3b8" /><Tooltip /><Legend /><Line type="monotone" dataKey="actual_burn" name="Actual (kg/hr)" stroke="#10b981" /><Line type="monotone" dataKey="forecast_burn" name="Forecast (kg/hr)" stroke="#a855f7" strokeDasharray="5 5" /></LineChart></ResponsiveContainer></div>
+        <div ref={forecastRef} className="bg-white shadow-xs p-6 rounded-sm border border-zinc-300">
+          <div className="flex justify-between items-center mb-4"><h3 className="font-semibold text-[#0F2942]">Burn Rate Trend & Forecast</h3><button onClick={() => exportChartAsPNG(forecastRef, "forecast")} className="px-2 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs rounded border border-zinc-300 print:hidden">Export PNG</button></div>
+          <div className="h-64 w-full"><ResponsiveContainer width="100%" height="100%"><LineChart data={trendForecastData}><CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" /><XAxis dataKey="label" stroke="#52525B" /><YAxis stroke="#52525B" /><Tooltip /><Legend /><Line type="monotone" dataKey="actual_burn" name="Actual (kg/hr)" stroke="#10b981" /><Line type="monotone" dataKey="forecast_burn" name="Forecast (kg/hr)" stroke="#a855f7" strokeDasharray="5 5" /></LineChart></ResponsiveContainer></div>
         </div>
       </div>
-      <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-x-auto">
-        <div className="p-4 border-b border-slate-800 font-semibold">Flight Telemetry & Fuel Variance</div>
-        {loading ? <p className="p-6 text-slate-400">Loading...</p> : (
+      <div className="bg-white shadow-xs rounded-sm border border-zinc-300 overflow-x-auto">
+        <div className="p-4 border-b border-zinc-300 font-semibold">Flight Telemetry & Fuel Variance</div>
+        {loading ? <p className="p-6 text-zinc-500">Loading...</p> : (
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-950 text-slate-400"><tr><th className="p-4">Date</th><th className="p-4">Flight</th><th className="p-4">Tail</th><th className="p-4">Route</th><th className="p-4">Burn Rate</th><th className="p-4">Variance</th><th className="p-4">Status</th><th className="p-4 print:hidden">Actions</th></tr></thead>
+            <thead className="bg-zinc-100 text-zinc-500"><tr><th className="p-4">Date</th><th className="p-4">Flight</th><th className="p-4">Tail</th><th className="p-4">Route</th><th className="p-4">Burn Rate</th><th className="p-4">Variance</th><th className="p-4">Status</th><th className="p-4 print:hidden">Actions</th></tr></thead>
             <tbody className="divide-y divide-slate-800">
               {flights.map((f) => (
-                <tr key={f.flight_id} className="hover:bg-slate-800/40">
-                  <td className="p-4 text-slate-400">{f.flight_date}</td><td className="p-4 font-medium">{f.flight_number}</td><td className="p-4">{f.tail_number}</td><td className="p-4">{f.origin_icao} → {f.dest_icao}</td><td className="p-4">{f.burn_rate_kg_hr}</td>
-                  <td className={`p-4 font-semibold ${f.variance_percent > 5 ? "text-rose-400" : "text-emerald-400"}`}>{f.variance_percent > 0 ? `+${f.variance_percent}%` : `${f.variance_percent}%`}</td>
-                  <td className="p-4">{f.anomaly_flag ? <span className="px-2 py-1 bg-rose-950 text-rose-400 rounded text-xs">Investigate</span> : <span className="px-2 py-1 bg-emerald-950 text-emerald-400 rounded text-xs">Normal</span>}</td>
-                  <td className="p-4 flex gap-2 print:hidden"><button onClick={() => handleEditClick(f)} className="px-2 py-1 bg-slate-800 text-sky-300 rounded text-xs">Edit</button><button onClick={() => handleDeleteClick(f.flight_id, f.flight_number)} className="px-2 py-1 bg-slate-800 text-rose-300 rounded text-xs">Delete</button></td>
+                <tr key={f.flight_id} className="hover:bg-zinc-100 hover:bg-zinc-200 text-zinc-800/40">
+                  <td className="p-4 text-zinc-500">{f.flight_date}</td><td className="p-4 font-medium">{f.flight_number}</td><td className="p-4">{f.tail_number}</td><td className="p-4">{f.origin_icao} → {f.dest_icao}</td><td className="p-4">{f.burn_rate_kg_hr}</td>
+                  <td className={`p-4 font-semibold ${f.variance_percent > 5 ? "text-red-700" : "text-emerald-700"}`}>{f.variance_percent > 0 ? `+${f.variance_percent}%` : `${f.variance_percent}%`}</td>
+                  <td className="p-4">{f.anomaly_flag ? <span className="px-2 py-1 bg-rose-950 text-red-700 rounded text-xs">Investigate</span> : <span className="px-2 py-1 bg-emerald-950 text-emerald-700 rounded text-xs">Normal</span>}</td>
+                  <td className="p-4 flex gap-2 print:hidden"><button onClick={() => handleEditClick(f)} className="px-2 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[#0F2942] rounded text-xs">Edit</button><button onClick={() => handleDeleteClick(f.flight_id, f.flight_number)} className="px-2 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-rose-300 rounded text-xs">Delete</button></td>
                 </tr>
               ))}
             </tbody>
