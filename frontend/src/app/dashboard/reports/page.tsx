@@ -7,10 +7,7 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/analytics`)
-      .then((r) => r.json())
-      .then((j) => setFlights(j.data || []))
-      .finally(() => setLoading(false));
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/analytics`).then((r) => r.json()).then((j) => setFlights(j.data || [])).finally(() => setLoading(false));
   }, []);
 
   const insight = useMemo(() => {
@@ -25,10 +22,8 @@ export default function ReportsPage() {
     const avgBurn = Math.round(flights.reduce((s, f) => s + Number(f.burn_rate_kg_hr), 0) / flights.length);
     const totalNm = flights.reduce((s, f) => s + Number(f.distance_nm || 400), 0);
     const totalFuel = flights.reduce((s, f) => s + Number(f.actual_fuel_kg || 3000), 0);
-    const kgPerNm = totalNm > 0 ? (totalFuel / totalNm).toFixed(2) : "0";
-    return { topTail, topExcess, topPct, avgBurn, kgPerNm, anomalyCount: flights.filter((f) => f.anomaly_flag).length };
+    return { topTail, topExcess, topPct, avgBurn, kgPerNm: totalNm > 0 ? (totalFuel / totalNm).toFixed(2) : "0", anomalyCount: flights.filter((f) => f.anomaly_flag).length };
   }, [flights]);
-
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#3B0D11] p-4 md:p-6 flex flex-col lg:flex-row gap-6">
       <Sidebar flightCount={flights.length} />
@@ -41,36 +36,20 @@ export default function ReportsPage() {
           </div>
           <button onClick={() => window.print()} className="px-4 py-2 bg-[#7A1C24] text-[#FAF6F0] rounded-2xl text-sm font-medium print:hidden">Export Report PDF</button>
         </div>
-
         {loading || !insight ? <p className="text-sm">Analyzing telemetry data...</p> : (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-[#FAF6F0] p-5 rounded-2xl border border-[#7A1C24]/15">
-                <div className="text-xs font-bold text-[#7A1C24]/70 uppercase">Primary Variance Driver</div>
-                <div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.topTail} ({insight.topPct}%)</div>
-                <p className="text-xs mt-1 text-[#3B0D11]/80">สร้างส่วนต่างน้ำมันเกินแผนรวม {insight.topExcess.toLocaleString()} kg</p>
-              </div>
-              <div className="bg-[#A8D1E7]/35 p-5 rounded-2xl border border-[#7A1C24]/15">
-                <div className="text-xs font-bold text-[#7A1C24]/70 uppercase">Specific Range Burn</div>
-                <div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.kgPerNm} kg/NM</div>
-                <p className="text-xs mt-1 text-[#3B0D11]/80">อัตราสิ้นเปลืองเฉลี่ยต่อไมล์ทะเลทั้งฝูงบิน</p>
-              </div>
-              <div className="bg-[#F7E396]/50 p-5 rounded-2xl border border-[#7A1C24]/15">
-                <div className="text-xs font-bold text-[#7A1C24]/70 uppercase">Mean Fleet Burn Rate</div>
-                <div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.avgBurn.toLocaleString()} kg/hr</div>
-                <p className="text-xs mt-1 text-[#3B0D11]/80">พบเที่ยวบินผิดปกติ (>5%) จำนวน {insight.anomalyCount} เที่ยว</p>
-              </div>
+              <div className="bg-[#FAF6F0] p-5 rounded-2xl border border-[#7A1C24]/15"><div className="text-xs font-bold text-[#7A1C24]/70 uppercase">Primary Variance Driver</div><div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.topTail} ({insight.topPct}%)</div><p className="text-xs mt-1">สร้างส่วนต่างน้ำมันเกินแผนรวม {insight.topExcess.toLocaleString()} kg</p></div>
+              <div className="bg-[#A8D1E7]/35 p-5 rounded-2xl border border-[#7A1C24]/15"><div className="text-xs font-bold text-[#7A1C24]/70 uppercase">Specific Range Burn</div><div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.kgPerNm} kg/NM</div><p className="text-xs mt-1">อัตราสิ้นเปลืองเฉลี่ยต่อไมล์ทะเลทั้งฝูงบิน</p></div>
+              <div className="bg-[#F7E396]/50 p-5 rounded-2xl border border-[#7A1C24]/15"><div className="text-xs font-bold text-[#7A1C24]/70 uppercase">Mean Fleet Burn Rate</div><div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.avgBurn.toLocaleString()} kg/hr</div><p className="text-xs mt-1">พบเที่ยวบินผิดปกติ (>5%) จำนวน {insight.anomalyCount} เที่ยว</p></div>
             </div>
-
             <div className="bg-[#FAF6F0] p-6 rounded-3xl border border-[#7A1C24]/15 space-y-4">
               <h2 className="font-bold text-lg text-[#7A1C24]">1. Pareto Chart Analysis (กฎ 80/20 หาสาเหตุหลัก)</h2>
-              <p className="text-sm leading-relaxed">
-                จากกราฟ Pareto พบว่าเครื่องบินทะเบียน <strong>{insight.topTail}</strong> คิดเป็นสัดส่วนถึง <strong>{insight.topPct}%</strong> ของปริมาณน้ำมันส่วนเกินทั้งหมดในฝูงบิน หากฝ่ายวิศวกรรมเข้าตรวจสอบและแก้ไขเฉพาะเครื่องบินลำนี้ได้สำเร็จ จะสามารถลดต้นทุนน้ำมันส่วนเกินได้ทันที <strong>{insight.topExcess.toLocaleString()} kg</strong>
-              </p>
+              <p className="text-sm leading-relaxed">จากกราฟ Pareto พบว่าเครื่องบินทะเบียน <strong>{insight.topTail}</strong> คิดเป็นสัดส่วนถึง <strong>{insight.topPct}%</strong> ของปริมาณน้ำมันส่วนเกินทั้งหมดในฝูงบิน หากฝ่ายวิศวกรรมเข้าตรวจสอบและแก้ไขเฉพาะเครื่องบินลำนี้ได้สำเร็จ จะสามารถลดต้นทุนน้ำมันส่วนเกินได้ทันที <strong>{insight.topExcess.toLocaleString()} kg</strong></p>
               <h2 className="font-bold text-lg text-[#7A1C24] pt-2">2. Engineering Action Plan (ข้อเสนอแนะเชิงปฏิบัติการ)</h2>
               <ul className="list-disc pl-5 text-sm space-y-2">
-                <li><strong>Engine & Airframe Check:</strong> ตรวจสอบค่า EGT Margin และความสะอาดของใบพัด Compressor บนเครื่อง <strong>{insight.topTail}</strong> รวมถึงตรวจสอบซีลยางประตู/แฟริ่งที่อาจเพิ่มแรงต้านอากาศ (Aerodynamic Drag)</li>
-                <li><strong>OFP Fuel Bias Adjustment:</strong> ปรับค่า Performance Factor (PF) ในระบบวางแผนการบินสำหรับรุ่นเครื่องบินที่มีค่าเบี่ยงเบนเกิน +5% เพื่อให้การคำนวณ Trip Fuel แม่นยำขึ้น</li>
+                <li><strong>Engine & Airframe Check:</strong> ตรวจสอบค่า EGT Margin และความสะอาดของใบพัด Compressor บนเครื่อง <strong>{insight.topTail}</strong> รวมถึงตรวจสอบซีลยางประตู/แฟริ่งที่อาจเพิ่มแรงต้านอากาศ</li>
+                <li><strong>OFP Fuel Bias Adjustment:</strong> ปรับค่า Performance Factor (PF) ในระบบวางแผนการบินสำหรับรุ่นเครื่องบินที่มีค่าเบี่ยงเบนเกิน +5%</li>
                 <li><strong>ATC & Holding Review:</strong> ตรวจสอบเที่ยวบินที่เกินเกณฑ์ว่าเกิดจากสภาพอากาศ Headwind หรือการบินวนรอลงจอด (Holding) ที่สนามบินปลายทาง</li>
               </ul>
             </div>

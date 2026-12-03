@@ -11,7 +11,6 @@ export default function Sidebar({ flightCount = 0 }: { flightCount?: number }) {
     { name: "Engineering Report", href: "/dashboard/reports", badge: "AI" },
     { name: "FR24 Ops Analytics", href: "/dashboard/ops-intelligence", badge: "NEW" },
   ];
-
   return (
     <aside className="w-full lg:w-64 bg-[#7A1C24] text-[#FAF6F0] p-6 flex flex-col justify-between rounded-3xl shrink-0 print:hidden">
       <div>
