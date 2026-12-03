@@ -24,6 +24,7 @@ SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
+
 class FlightLogInput(BaseModel):
     flight_number: str = Field(..., min_length=3, max_length=10)
     flight_date: date
@@ -47,35 +48,57 @@ class FlightLogInput(BaseModel):
         self.flight_number = self.flight_number.upper()
         return self
 
+
 def ensure_master_data(data: dict):
-    existing_ac = supabase.table("aircraft_fleet").select("tail_number").eq("tail_number", data["tail_number"]).execute()
+    existing_ac = (
+        supabase.table("aircraft_fleet")
+        .select("tail_number")
+        .eq("tail_number", data["tail_number"])
+        .execute()
+    )
     if not existing_ac.data:
-        supabase.table("aircraft_fleet").insert({
-            "tail_number": data["tail_number"],
-            "aircraft_type": "Custom / Fleet",
-            "engine_type": "Standard Jet",
-            "max_fuel_cap_kg": 25000,
-            "standard_burn_rate": 2400
-        }).execute()
+        supabase.table("aircraft_fleet").insert(
+            {
+                "tail_number": data["tail_number"],
+                "aircraft_type": "Custom / Fleet",
+                "engine_type": "Standard Jet",
+                "max_fuel_cap_kg": 25000,
+                "standard_burn_rate": 2400,
+            }
+        ).execute()
 
     for code in [data["origin_icao"], data["dest_icao"]]:
-        existing_ap = supabase.table("airports").select("icao_code").eq("icao_code", code).execute()
+        existing_ap = (
+            supabase.table("airports")
+            .select("icao_code")
+            .eq("icao_code", code)
+            .execute()
+        )
         if not existing_ap.data:
-            supabase.table("airports").insert({
-                "icao_code": code,
-                "iata_code": code[1:],
-                "airport_name": f"Airport ({code})",
-                "timezone": "UTC"
-            }).execute()
+            supabase.table("airports").insert(
+                {
+                    "icao_code": code,
+                    "iata_code": code[1:],
+                    "airport_name": f"Airport ({code})",
+                    "timezone": "UTC",
+                }
+            ).execute()
+
 
 @app.get("/")
 def health_check():
     return {"status": "online", "version": "2.0.0"}
 
+
 @app.get("/api/analytics")
 def get_fuel_analytics():
     try:
-        res = supabase.table("fuel_analytics_summary").select("*").order("flight_date", desc=True).execute()
+        res = (
+            supabase.table("fuel_analytics_summary")
+            .select("*")
+            .order("flight_date", desc=True)
+            .execute()
+        )
         raw = supabase.table("flight_logs").select("*").execute()
         raw_map = {item["flight_id"]: item for item in raw.data}
         for row in res.data:
@@ -89,6 +112,7 @@ def get_fuel_analytics():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.post("/api/flights")
 def create_flight_log(flight: FlightLogInput):
     try:
@@ -99,20 +123,32 @@ def create_flight_log(flight: FlightLogInput):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
 @app.put("/api/flights/{flight_id}")
 def update_flight_log(flight_id: str, flight: FlightLogInput):
     try:
         data = flight.model_dump(mode="json")
         ensure_master_data(data)
-        res = supabase.table("flight_logs").update(data).eq("flight_id", flight_id).execute()
+        res = (
+            supabase.table("flight_logs")
+            .update(data)
+            .eq("flight_id", flight_id)
+            .execute()
+        )
         return {"status": "updated", "data": res.data}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
 @app.delete("/api/flights/{flight_id}")
 def delete_flight_log(flight_id: str):
     try:
-        res = supabase.table("flight_logs").delete().eq("flight_id", flight_id).execute()
+        res = (
+            supabase.table("flight_logs")
+            .delete()
+            .eq("flight_id", flight_id)
+            .execute()
+        )
         return {"status": "deleted", "data": res.data}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
