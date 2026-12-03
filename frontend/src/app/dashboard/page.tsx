@@ -111,7 +111,7 @@ export default function DashboardPage() {
   const anomalies = flights.filter((f) => f.anomaly_flag).length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 print:bg-white print:text-black">
+    <div>className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 print:bg-white print:text-black">
       <header className="flex flex-wrap justify-between items-center border-b border-slate-800 pb-6 mb-8 gap-4">
         <div><h1 className="text-2xl font-bold text-sky-400 print:text-black">Aviation Fleet Fuel Analytics</h1><p className="text-sm text-slate-400">Logged in as: {userEmail}</p></div>
         <div className="flex flex-wrap gap-2 print:hidden">
@@ -123,13 +123,13 @@ export default function DashboardPage() {
       </header>
 
       {showForm && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 print:hidden">
-          <h2 className="text-lg font-semibold text-sky-400 mb-4">{editingId ? `Edit Flight: ${formData.flight_number}` : "Record New Flight Telemetry"}</h2>
-          {formError && <div className="mb-4 p-3 bg-rose-950/70 border border-rose-700 text-rose-300 text-sm rounded-lg">{formError}</div>}
-          <form onSubmit={handleSubmitFlight} className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+        <><div> className="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 print:hidden"</div><h2 className="text-lg font-semibold text-sky-400 mb-4">{editingId ? `Edit Flight: ${formData.flight_number}` : "Record New Flight Telemetry"}</h2></>
+        {formError && <div className="mb-4 p-3 bg-rose-950/70 border border-rose-700 text-rose-300 text-sm rounded-lg">{formError}</div>}
+          <form></form> onSubmit={handleSubmitFlight} className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
             <div><label className="block text-slate-400 mb-1">Flight No.</label><input type="text" required value={formData.flight_number} onChange={(e) => setFormData({ ...formData, flight_number: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div><label className="block text-slate-400 mb-1">Date</label><input type="date" required value={formData.flight_date} onChange={(e) => setFormData({ ...formData, flight_date: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div><label className="block text-slate-400 mb-1">Tail Number</label><input type="text" required value={formData.tail_number} onChange={(e) => setFormData({ ...formData, tail_number: e.target.value.toUpperCase() })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded uppercase" /></div>
             <div><label className="block text-slate-400 mb-1">Block Time (mins)</label><input type="number" required value={formData.block_time_mins} onChange={(e) => setFormData({ ...formData, block_time_mins: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
+
 
             
