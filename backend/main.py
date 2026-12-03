@@ -32,6 +32,7 @@ class FlightLogInput(BaseModel):
     origin_icao: str = Field(..., min_length=3, max_length=4)
     dest_icao: str = Field(..., min_length=3, max_length=4)
     block_time_mins: int = Field(..., gt=0)
+    distance_nm: float = Field(default=400, ge=0)
     payload_kg: float = Field(..., ge=0)
     planned_fuel_kg: float = Field(..., gt=0)
     actual_fuel_kg: float = Field(..., gt=0)
@@ -104,6 +105,7 @@ def get_fuel_analytics():
         for row in res.data:
             r = raw_map.get(row["flight_id"], {})
             row["block_time_mins"] = r.get("block_time_mins", 60)
+            row["distance_nm"] = r.get("distance_nm", 400)
             row["payload_kg"] = r.get("payload_kg", 0)
             row["planned_fuel_kg"] = r.get("planned_fuel_kg", 0)
             row["actual_fuel_kg"] = r.get("actual_fuel_kg", 0)

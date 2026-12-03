@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const [submitting, setSubmitting] = useState(false);
   const paretoRef = useRef<HTMLDivElement>(null);
   const forecastRef = useRef<HTMLDivElement>(null);
-  const defaultForm = { flight_number: "FL305", flight_date: "2026-12-03", tail_number: "HS-TBA", origin_icao: "VTBS", dest_icao: "VTSP", block_time_mins: 85, payload_kg: 15200, planned_fuel_kg: 3200, actual_fuel_kg: 3450, fuel_price_per_kg: 28.9 };
+  const defaultForm = { flight_number: "FL305", flight_date: "2026-12-03", tail_number: "HS-TBA", origin_icao: "VTBS", dest_icao: "VTSP", block_time_mins: 85, distance_nm: 380, payload_kg: 15200, planned_fuel_kg: 3200, actual_fuel_kg: 3450, fuel_price_per_kg: 28.9 };
   const [schedMins, setSchedMins] = useState(65);
   const [burnStd, setBurnStd] = useState(2400);
   const [formData, setFormData] = useState(defaultForm);
@@ -59,7 +59,7 @@ export default function DashboardPage() {
 
   const handleEditClick = (f: any) => {
     setEditingId(f.flight_id);
-    setFormData({ flight_number: f.flight_number, flight_date: f.flight_date, tail_number: f.tail_number, origin_icao: f.origin_icao, dest_icao: f.dest_icao, block_time_mins: Number(f.block_time_mins || 85), payload_kg: Number(f.payload_kg || 15000), planned_fuel_kg: Number(f.planned_fuel_kg || 3000), actual_fuel_kg: Number(f.actual_fuel_kg || 3100), fuel_price_per_kg: Number(f.fuel_price_per_kg || 28.5) });
+    setFormData({ flight_number: f.flight_number, flight_date: f.flight_date, tail_number: f.tail_number, origin_icao: f.origin_icao, dest_icao: f.dest_icao, block_time_mins: Number(f.block_time_mins || 85), distance_nm: Number(f.distance_nm || 380), payload_kg: Number(f.payload_kg || 15000), planned_fuel_kg: Number(f.planned_fuel_kg || 3000), actual_fuel_kg: Number(f.actual_fuel_kg || 3100), fuel_price_per_kg: Number(f.fuel_price_per_kg || 28.5) });
     setShowForm(true); window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -115,11 +115,13 @@ export default function DashboardPage() {
             <div><label className="block text-slate-400 mb-1">Flight No.</label><input type="text" required value={formData.flight_number} onChange={(e) => setFormData({ ...formData, flight_number: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div><label className="block text-slate-400 mb-1">Date</label><input type="date" required value={formData.flight_date} onChange={(e) => setFormData({ ...formData, flight_date: e.target.value })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div><label className="block text-slate-400 mb-1">Tail</label><input type="text" required value={formData.tail_number} onChange={(e) => setFormData({ ...formData, tail_number: e.target.value.toUpperCase() })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded uppercase" /></div>
-            <div><label className="block text-slate-400 mb-1">Mins</label><input type="number" required value={formData.block_time_mins} onChange={(e) => setFormData({ ...formData, block_time_mins: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
+            <div><label className="block text-slate-400 mb-1">Actual Mins</label><input type="number" required value={formData.block_time_mins} onChange={(e) => setFormData({ ...formData, block_time_mins: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div><label className="block text-slate-400 mb-1">Origin</label><input type="text" maxLength={4} required value={formData.origin_icao} onChange={(e) => setFormData({ ...formData, origin_icao: e.target.value.toUpperCase() })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded uppercase" /></div>
             <div><label className="block text-slate-400 mb-1">Dest</label><input type="text" maxLength={4} required value={formData.dest_icao} onChange={(e) => setFormData({ ...formData, dest_icao: e.target.value.toUpperCase() })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded uppercase" /></div>
             <div><label className="block text-slate-400 mb-1">Planned (kg)</label><input type="number" required value={formData.planned_fuel_kg} onChange={(e) => setFormData({ ...formData, planned_fuel_kg: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div><label className="block text-slate-400 mb-1">Actual (kg)</label><input type="number" required value={formData.actual_fuel_kg} onChange={(e) => setFormData({ ...formData, actual_fuel_kg: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
+            <div><label className="block text-slate-400 mb-1">Distance (NM)</label><input type="number" required value={formData.distance_nm} onChange={(e) => setFormData({ ...formData, distance_nm: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
+            <div><label className="block text-slate-400 mb-1">Fuel Price (THB/kg)</label><input type="number" step="0.01" required value={formData.fuel_price_per_kg} onChange={(e) => setFormData({ ...formData, fuel_price_per_kg: Number(e.target.value) })} className="w-full p-2 bg-slate-950 border border-slate-800 rounded" /></div>
             <div className="md:col-span-4 flex justify-end gap-2 mt-2">
               {editingId && <button type="button" onClick={() => { setShowForm(false); setEditingId(null); }} className="px-4 py-2 bg-slate-800 rounded">Cancel</button>}
               <button type="submit" disabled={submitting} className="px-6 py-2 bg-emerald-600 rounded font-medium">{submitting ? "Saving..." : "Save Record"}</button>
