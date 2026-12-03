@@ -127,6 +127,48 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div ref={paretoRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+          <div className="flex justify-between items-center mb-4">
+            <div><h3 className="font-semibold text-sky-400">Pareto Analysis: Excess Fuel by Tail</h3><p className="text-xs text-slate-400">80/20 Root-cause identification (kg & cumulative %)</p></div>
+            <button onClick={() => exportChartAsPNG(paretoRef, "pareto_excess_fuel")} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded border border-slate-700 print:hidden">Export PNG</button>
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={paretoData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis dataKey="tail" stroke="#94a3b8" fontSize={12} />
+                <YAxis yAxisId="left" stroke="#38bdf8" fontSize={12} />
+                <YAxis yAxisId="right" orientation="right" stroke="#f59e0b" domain={[0, 100]} fontSize={12} />
+                <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155" }} />
+                <Legend />
+                <Bar yAxisId="left" dataKey="excess_kg" name="Excess Fuel (kg)" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                <Line yAxisId="right" type="monotone" dataKey="cumulative_pct" name="Cumulative (%)" stroke="#f59e0b" strokeWidth={2} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div ref={forecastRef} className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+          <div className="flex justify-between items-center mb-4">
+            <div><h3 className="font-semibold text-sky-400">Fuel Burn Rate Trend & Linear Forecast</h3><p className="text-xs text-slate-400">Actual kg/hr vs. 3-sector predictive regression</p></div>
+            <button onClick={() => exportChartAsPNG(forecastRef, "fuel_burn_forecast")} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded border border-slate-700 print:hidden">Export PNG</button>
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={trendForecastData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis dataKey="label" stroke="#94a3b8" fontSize={11} />
+                <YAxis stroke="#94a3b8" fontSize={12} />
+                <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155" }} />
+                <Legend />
+                <Line type="monotone" dataKey="actual_burn" name="Actual Burn (kg/hr)" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="forecast_burn" name="Trend / Forecast (kg/hr)" stroke="#a855f7" strokeDasharray="5 5" strokeWidth={2} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
       <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-x-auto">
         <div className="p-4 border-b border-slate-800 font-semibold">Flight Telemetry & Fuel Variance</div>
         {loading ? <p className="p-6 text-slate-400">Loading flight data...</p> : (
@@ -154,6 +196,5 @@ export default function DashboardPage() {
           </table>
         )}
       </div>
-    </div>
   );
 }
