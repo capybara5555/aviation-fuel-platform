@@ -120,7 +120,7 @@ export default function DashboardPage() {
           <button onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }} className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm">Sign Out</button>
         </div>
       </header>
-      {showForm && (
+{showForm && (
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 print:hidden">
           <h2 className="text-lg font-semibold text-sky-400 mb-4">{editingId ? `Edit Flight: ${formData.flight_number}` : "Record New Flight Telemetry"}</h2>
           {formError && <div className="mb-4 p-3 bg-rose-950/70 border border-rose-700 text-rose-300 text-sm rounded-lg">{formError}</div>}
