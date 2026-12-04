@@ -1,7 +1,2 @@
 @import "tailwindcss";
 @source "../**/*.{ts,tsx}";
-
-body {
-  background-color: #FAF6F0;
-  color: #3B0D11;
-}
