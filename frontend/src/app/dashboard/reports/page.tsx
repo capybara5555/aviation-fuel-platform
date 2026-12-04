@@ -10,16 +10,8 @@ export default function ReportsPage() {
     const map: Record<string, number> = {};
     flights.forEach((f) => { map[f.tail_number] = (map[f.tail_number] || 0) + Math.max(0, Number(f.fuel_variance_kg)); });
     const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
-    const topExcess = sorted[0]?.[1] || 0;
-    const totalExcess = sorted.reduce((s, x) => s + x[1], 0);
-    return {
-      topTail: sorted[0]?.[0] || "-",
-      topExcess,
-      topPct: totalExcess > 0 ? Math.round((topExcess / totalExcess) * 100) : 0,
-      avgBurn: Math.round(flights.reduce((s, f) => s + Number(f.burn_rate_kg_hr), 0) / flights.length),
-      kgPerNm: (flights.reduce((s, f) => s + Number(f.actual_fuel_kg || 3000), 0) / Math.max(1, flights.reduce((s, f) => s + Number(f.distance_nm || 400), 0))).toFixed(2),
-      anomalyCount: flights.filter((f) => f.anomaly_flag).length,
-    };
+    const topExcess = sorted[0]?.[1] || 0; const totalExcess = sorted.reduce((s, x) => s + x[1], 0);
+    return { topTail: sorted[0]?.[0] || "-", topExcess, topPct: totalExcess > 0 ? Math.round((topExcess / totalExcess) * 100) : 0, avgBurn: Math.round(flights.reduce((s, f) => s + Number(f.burn_rate_kg_hr), 0) / flights.length), kgPerNm: (flights.reduce((s, f) => s + Number(f.actual_fuel_kg || 3000), 0) / Math.max(1, flights.reduce((s, f) => s + Number(f.distance_nm || 400), 0))).toFixed(2), anomalyCount: flights.filter((f) => f.anomaly_flag).length };
   }, [flights]);
 
   return (
