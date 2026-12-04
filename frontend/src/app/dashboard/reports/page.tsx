@@ -34,7 +34,7 @@ export default function ReportsPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="bg-[#FAF6F0] p-5 rounded-2xl border border-[#7A1C24]/15"><div className="text-xs font-bold text-[#7A1C24]/70">PRIMARY VARIANCE DRIVER</div><div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.topTail} ({insight.topPct}%)</div><p className="text-xs mt-1">น้ำมันเกินแผนรวม {insight.topExcess.toLocaleString()} kg</p></div>
           <div className="bg-[#A8D1E7]/35 p-5 rounded-2xl border border-[#7A1C24]/15"><div className="text-xs font-bold text-[#7A1C24]/70">SPECIFIC RANGE BURN</div><div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.kgPerNm} kg/NM</div><p className="text-xs mt-1">อัตราสิ้นเปลืองเฉลี่ยต่อไมล์ทะเล</p></div>
-          <div className="bg-[#F7E396]/50 p-5 rounded-2xl border border-[#7A1C24]/15"><div className="text-xs font-bold text-[#7A1C24]/70">MEAN FLEET BURN</div><div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.avgBurn.toLocaleString()} kg/hr</div><p className="text-xs mt-1">{"เที่ยวบินผิดปกติ (>5%):"} {insight.anomalyCount}</p></div>
+          <div className="bg-[#F7E396]/50 p-5 rounded-2xl border border-[#7A1C24]/15"><div className="text-xs font-bold text-[#7A1C24]/70">MEAN FLEET BURN</div><div className="text-2xl font-black mt-1 text-[#7A1C24]">{insight.avgBurn.toLocaleString()} kg/hr</div><p className="text-xs mt-1">{"เที่ยวบินผิดปกติ {" (>5%):"}"} {insight.anomalyCount}</p></div>
         </div>
         <div className="bg-[#FAF6F0] p-6 rounded-3xl border border-[#7A1C24]/15 space-y-3 text-sm leading-relaxed">
           <h2 className="font-bold text-base text-[#7A1C24]">1. Pareto 80/20 Root Cause Analysis</h2>
