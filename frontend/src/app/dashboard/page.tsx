@@ -139,7 +139,7 @@ export default function DashboardPage() {
           <p className="text-xs text-[#A8D1E7] mt-1">Lead Aircraft: {flights[0]?.tail_number || "HS-TBA"} • Burn Rate: {flights[0]?.burn_rate_kg_hr || 2400} kg/hr</p>
         </div>
         <div className="flex items-center gap-4 bg-white/10 px-5 py-3 rounded-2xl border border-white/15">
-          <svg className="w-16 h-10 text-[#F7E396]" viewBox="0 0 64 40" fill="currentColor">
+          <svg width="56" height="36" style={{width:56,height:36}} className="text-[#F7E396]" viewBox="0 0 64 40" fill="currentColor">
             <path d="M62 20c0-1.7-2.5-3-6-3H40L24 3h-5l8 14H13l-5-6H4l3 9-3 9h4l5-6h14l-8 14h5l16-14h16c3.5 0 6-1.3 6-3z"/>
           </svg>
           <div className="text-xs">
